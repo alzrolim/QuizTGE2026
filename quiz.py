@@ -96,7 +96,10 @@ class QuizApplication:
         self.current_correct_answer = question.gabarito
 
         question_text = (
-            f"Pergunta {self.current_index + 1} de {len(self.questions)}:\n\n"
+            f"Pergunta {self.current_index + 1} de {len(self.questions)}\n"
+            f"Tipo: {question.tipo_banco}\n"
+            f"Código: {question.codigo if question.codigo else 'Não informado'}\n"
+            f"Dificuldade: {question.dificuldade if question.dificuldade else 'Não informado'}\n\n"
             f"{question.enunciado}\n\n"
             f"Fonte: {question.fonte}"
         )

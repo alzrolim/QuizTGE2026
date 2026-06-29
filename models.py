@@ -15,6 +15,7 @@ class Question:
 
     codigo: str = ""
     dificuldade: str = ""
+    tipo_banco: str = ""
 
     def get_alternatives(self):
         return {

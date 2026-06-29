@@ -8,7 +8,7 @@ class DatabaseManager:
     """Gerencia operações com os bancos de dados."""
 
     @staticmethod
-    def load_questions(database_path: str) -> list[Question]:
+    def load_questions(database_path: str, tipo_banco: str) -> list[Question]:
         """Carrega questões de um banco SQLite."""
 
         try:
@@ -41,7 +41,8 @@ class DatabaseManager:
                     fonte=row["fonte"],
                     gabarito=row["gabarito"],
                     codigo=row["codigo"] if "codigo" in columns else "",
-                    dificuldade=row["dificuldade"] if "dificuldade" in columns else ""
+                    dificuldade=row["dificuldade"] if "dificuldade" in columns else "",
+                    tipo_banco=tipo_banco
                 )
 
                 questions.append(question)
@@ -59,7 +60,8 @@ class DatabaseManager:
         """Carrega questões específicas."""
 
         return DatabaseManager.load_questions(
-            DatabasePath.SPECIFIC_QUESTIONS
+            DatabasePath.SPECIFIC_QUESTIONS,
+            "Específica"
         )
 
     @staticmethod
@@ -67,5 +69,6 @@ class DatabaseManager:
         """Carrega questões gerais."""
 
         return DatabaseManager.load_questions(
-            DatabasePath.GENERAL_QUESTIONS
+            DatabasePath.GENERAL_QUESTIONS,
+            "Geral"
         )
