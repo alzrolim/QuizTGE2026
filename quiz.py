@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk
 from typing import Optional
 
 from config import Config
@@ -9,7 +9,7 @@ from utils import WindowUtils
 
 
 class QuizApplication:
-    """Aplicação principal do quiz"""
+    """Aplicação principal do quiz."""
 
     def __init__(self, total_questions: int):
         self.total_questions = total_questions
@@ -28,7 +28,6 @@ class QuizApplication:
             self.root,
             "Quiz TGE APP 2025"
         )
-
         self.root.protocol("WM_DELETE_WINDOW", self._close_quiz)
 
         self._create_interface()
@@ -36,7 +35,7 @@ class QuizApplication:
         self.root.mainloop()
 
     def _create_interface(self):
-        """Cria a interface principal do quiz"""
+        """Cria a interface do quiz."""
 
         main_frame = tk.Frame(self.root, bg=Config.BACKGROUND_COLOR)
         main_frame.pack(fill="both", expand=True, padx=20, pady=20)
@@ -83,7 +82,7 @@ class QuizApplication:
             self.alternative_buttons[letter] = button
 
     def _show_question(self):
-        """Mostra a questão atual"""
+        """Mostra a questão atual."""
 
         if not self.is_quiz_active:
             return
@@ -114,24 +113,115 @@ class QuizApplication:
         self.progress_bar["value"] = self.current_index
 
     def _answer_question(self, answer: str):
-        """Processa a resposta do usuário"""
+        """Processa a resposta do usuário."""
 
         if not self.is_quiz_active:
             return
 
-        if answer == self.current_correct_answer:
-            self.correct_answers += 1
-            messagebox.showinfo("Resultado", "✅ Correto!")
-        else:
-            messagebox.showerror(
-                "Resultado",
-                f"❌ Errado. Resposta correta: {self.current_correct_answer.upper()}"
-            )
+        question = self.questions[self.current_index]
+        is_correct = answer == self.current_correct_answer
 
+        if is_correct:
+            self.correct_answers += 1
+
+        self._show_answer_popup(
+            is_correct=is_correct,
+            selected_answer=answer,
+            correct_answer=self.current_correct_answer,
+            question=question
+        )
+
+    def _show_answer_popup(
+        self,
+        is_correct: bool,
+        selected_answer: str,
+        correct_answer: str,
+        question
+    ):
+        """Mostra uma janela personalizada após cada resposta."""
+
+        popup = tk.Toplevel(self.root)
+        popup.title("Resultado da Resposta")
+        popup.configure(bg=Config.BACKGROUND_COLOR)
+        popup.resizable(False, False)
+
+        popup_width = 520
+        popup_height = 280
+
+        pos_x = self.root.winfo_x() + (self.root.winfo_width() - popup_width) // 2
+        pos_y = self.root.winfo_y() + (self.root.winfo_height() - popup_height) // 2
+
+        popup.geometry(f"{popup_width}x{popup_height}+{pos_x}+{pos_y}")
+
+        popup.transient(self.root)
+        popup.grab_set()
+
+        if is_correct:
+            title = "✅ Resposta correta"
+            message = "Muito bem! Você acertou esta questão."
+            title_color = Config.SUCCESS_COLOR
+        else:
+            title = "❌ Resposta incorreta"
+            message = "A alternativa correta era:"
+            title_color = Config.ERROR_COLOR
+
+        title_label = tk.Label(
+            popup,
+            text=title,
+            font=("Arial", 16, "bold"),
+            bg=Config.BACKGROUND_COLOR,
+            fg=title_color
+        )
+        title_label.pack(pady=(25, 10))
+
+        message_label = tk.Label(
+            popup,
+            text=message,
+            font=("Arial", 12),
+            bg=Config.BACKGROUND_COLOR,
+            fg=Config.TEXT_COLOR
+        )
+        message_label.pack(pady=5)
+
+        if not is_correct:
+            alternatives = question.get_alternatives()
+            correct_text = alternatives[correct_answer]
+
+            correct_label = tk.Label(
+                popup,
+                text=f"{correct_answer.upper()}) {correct_text}",
+                font=("Arial", 12, "bold"),
+                bg=Config.BUTTON_COLOR,
+                fg=Config.TEXT_COLOR,
+                wraplength=460,
+                justify="left",
+                padx=15,
+                pady=12
+            )
+            correct_label.pack(pady=15, padx=25, fill="x")
+
+        continue_button = tk.Button(
+            popup,
+            text="Continuar",
+            font=("Arial", 12, "bold"),
+            bg=Config.BUTTON_COLOR,
+            fg=Config.TEXT_COLOR,
+            width=15,
+            command=lambda: self._close_answer_popup(popup)
+        )
+        continue_button.pack(pady=15)
+
+        popup.bind("<Return>", lambda event: self._close_answer_popup(popup))
+        popup.focus_force()
+
+    def _close_answer_popup(self, popup: tk.Toplevel):
+        """Fecha o popup e avança para a próxima questão."""
+
+        popup.destroy()
         self._next_question()
 
     def _next_question(self):
-        """Avança para a próxima questão"""
+        """Avança para a próxima questão."""
 
         if not self.is_quiz_active:
             return
@@ -140,7 +230,7 @@ class QuizApplication:
         self._show_question()
 
     def _finish_quiz(self):
-        """Finaliza o quiz e mostra o resultado"""
+        """Finaliza o quiz e mostra resultados."""
 
         if not self.is_quiz_active:
             return
@@ -162,7 +252,7 @@ class QuizApplication:
         self._show_final_result(result_text)
 
     def _show_final_result(self, result_text: str):
-        """Mostra o resultado final"""
+        """Mostra o resultado final em uma janela modal."""
 
         result_window = tk.Toplevel(self.root)
         result_window.title("Resultado Final")
@@ -219,7 +309,7 @@ class QuizApplication:
         exit_button.pack(side="right", padx=10)
 
     def _retry_quiz(self, result_window: tk.Toplevel):
-        """Reinicia o quiz"""
+        """Reinicia o quiz."""
 
         result_window.destroy()
         self._close_quiz()
@@ -231,13 +321,13 @@ class QuizApplication:
         root.mainloop()
 
     def _exit_application(self, result_window: tk.Toplevel):
-        """Encerra a aplicação"""
+        """Sai da aplicação."""
 
         result_window.destroy()
         self._close_quiz()
 
     def _close_quiz(self):
-        """Fecha a janela do quiz"""
+        """Fecha o quiz."""
 
         self.is_quiz_active = False
 
