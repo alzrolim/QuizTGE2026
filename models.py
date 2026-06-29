@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 
+
 @dataclass
 class Question:
-    """Representa uma questão do quiz"""
     id: int
     numero: int
     enunciado: str
@@ -13,11 +13,13 @@ class Question:
     fonte: str
     gabarito: str
 
-    def get_alternatives(self) -> dict:
-        """Retorna um dicionário com as alternativas"""
+    codigo: str = ""
+    dificuldade: str = ""
+
+    def get_alternatives(self):
         return {
-            'a': self.alternativa_a,
-            'b': self.alternativa_b,
-            'c': self.alternativa_c,
-            'd': self.alternativa_d
+            "a": self.alternativa_a,
+            "b": self.alternativa_b,
+            "c": self.alternativa_c,
+            "d": self.alternativa_d,
         }

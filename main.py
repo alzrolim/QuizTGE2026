@@ -1,9 +1,12 @@
+import tkinter as tk
+
 from gui import InitialScreen
 
 
 def main():
-    screen = InitialScreen()
-    screen.run()
+    root = tk.Tk()
+    InitialScreen(root)
+    root.mainloop()
 
 
 if __name__ == "__main__":

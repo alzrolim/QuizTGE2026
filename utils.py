@@ -6,7 +6,7 @@ class WindowUtils:
     """Utilitários para configuração de janelas"""
 
     @staticmethod
-    def configure_window(window: tk.Tk, title: str = "Quiz TGE APP 2025") -> Tuple[int, int]:
+    def configure_window(window: tk.Tk, title: str = "Quiz TGE APP 2025") -> tuple[int, int]:
         """Configura dimensões e posição da janela"""
         screen_width = window.winfo_screenwidth()
         screen_height = window.winfo_screenheight()
